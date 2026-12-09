@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 상품 사진 프롬프트</title>
+<meta name="claude:search" content="소상공인이 휴대폰에서 상품 이름을 입력하면 업종과 유지할 특징이 자동으로 골라지고, 사진 스타일과 비율을 선택해 AI 사진 수정 프롬프트를 완성해 복사하는 도구입니다. 패션잡화, 음식, 카페, 뷰티, 꽃, 공예, 농수산물 7개 업종을 지원하고 게시 전 체크리스트가 있습니다. 크림색 바탕에 짙은 초록과 토마토색 포인트를 쓴 시장 가격표 느낌의 프롬프트 생성기입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시장 상인 옆에서 같이 써 주는 친절한 도우미, 실습 도구
+   IDEA: 가게 앞 손글씨 가격표와 진열 카드
+   PICTURE: 업종 버튼과 완성되는 프롬프트 카드가 화면의 주인공
+   COLOUR/TYPE: 크림 바탕, 짙은 초록 주색, 토마토 포인트 / Do Hyeon 제목 + Noto Sans KR 본문
+   LAYOUT: 한 열, 입력 순서대로 ①~⑥, 결과 카드와 큰 복사 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e4,#14191a);--card:light-dark(#fffdf6,#1f2627);--ink:light-dark(#1f2a26,#eef0e8);--mute:light-dark(#66705f,#a5b0a6);--green:light-dark(#1f5d48,#4fae8b);--tom:light-dark(#d9532c,#ff8a63);--soft:light-dark(#eae2cf,#2a3233);--line:light-dark(#ddd3bd,#364042)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--green);color:#fbf7ec;padding:28px 0 24px}
+.top h1{font-size:34px;line-height:1.1;text-wrap:balance}
+.top p{margin:8px 0 0;font-size:15px;opacity:.92}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.steps li{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+  <h1>AI 상품 사진 프롬프트 만들기</h1>
+  <p>상품 이름만 적으면 업종과 특징이 자동으로 골라져요</p>
+  <ol class="steps"><li>1. 이름 입력</li><li>2. 스타일 고르기</li><li>3. 복사해서 ChatGPT·Gemini에 붙여넣기</li></ol>
+</div></header>
+
+<style>
+main{padding:18px 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:16px;box-shadow:0 3px 0 var(--line)}
+.f{margin-bottom:20px}.f:last-child{margin-bottom:0}
+.lb{display:block;font-weight:700;font-size:16px;margin-bottom:8px}
+.lb small{color:var(--mute);font-weight:400;font-size:13px}
+input[type=text],select{width:100%;min-height:50px;padding:10px 12px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cat{min-height:56px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;line-height:1.3}
+.cat b{display:block;font-size:15px}.cat span{font-size:12px;color:var(--mute)}
+.cat[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.cat[aria-pressed=true] span{color:#d8eadf}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.chip[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg .chip{border-radius:12px;min-height:50px}
+.hint{margin:0 0 8px;font-size:14px;color:var(--tom);font-weight:700}.hint:empty{display:none}
+.tip{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;height:22px;accent-color:var(--tom)}
+.res{border:2px dashed var(--green);background:var(--soft)}
+.res h2{font-size:22px;margin-bottom:8px}
+.out{font-size:16px;word-break:keep-all;overflow-wrap:anywhere;margin:0 0 14px}
+.out:empty::before{content:"① 상품 이름을 입력하면 여기에 프롬프트가 완성돼요.";color:var(--mute)}
+.row{display:flex;gap:8px}
+.copy{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:700;font-size:17px;transition:background .2s}
+.copy.done{background:var(--tom)}
+.ghost{flex:none;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<main class="wrap">
+  <section class="card">
+    <div class="f"><label class="lb" for="name">① 상품 이름</label><input type="text" id="name" placeholder="예: 감자떡, 딸기 케이크, 수제 비누, 꽃무늬 가방" autocomplete="off"></div>
+    <div class="f"><span class="lb">② 업종 <small>이름에 맞춰 자동 선택 · 직접 바꿀 수 있어요</small></span><div class="cats" id="cats"></div><p class="tip" id="tip"></p></div>
+    <div class="f"><span class="lb">③ 꼭 유지할 특징 <small>눌러서 넣고 빼기</small></span><p class="hint" id="hint"></p><div class="chips" id="feats"></div>
+      <input type="text" id="extra" placeholder="직접 추가 (쉼표로 구분) 예: 참깨 토핑, 금색 리본" style="margin-top:10px" autocomplete="off"></div>
+    <div class="f"><label class="lb" for="remove">④ 사진에서 지우고 싶은 것 <small>선택</small></label><input type="text" id="remove" placeholder="예: 뒤쪽 가격표와 비닐봉지" autocomplete="off"></div>
+    <div class="f"><label class="lb" for="style">⑤ 사진 스타일</label><select id="style"></select></div>
+    <div class="f"><span class="lb">⑥ 사진 비율</span><div class="seg" id="ratio"></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="notext"> 사진에 새로운 글자 넣지 않기</label></div>
+  </section>
+  <section class="card res" aria-live="polite">
+    <h2>완성된 프롬프트</h2>
+    <p class="out" id="out"></p>
+    <div class="row"><button class="copy" id="copy">복사</button><button class="ghost" id="reset">처음부터</button></div>
+  </section>
+</main>
+
+<style>
+.check{list-style:none;padding:0;margin:10px 0 0}
+.check li{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+.check input{width:22px;height:22px;accent-color:var(--tom);flex:none;margin-top:2px}
+.ratio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.ratio div{background:var(--bg);border-radius:12px;padding:10px 4px;font-size:14px}.ratio b{display:block;font-size:20px;color:var(--green)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<section class="wrap"><div class="card">
+  <h2 style="font-size:22px">올리기 전에 확인하세요</h2>
+  <ul class="check" id="check"></ul>
+  <div class="ratio"><div><b>1:1</b>대표 사진·당근</div><div><b>4:5</b>인스타 피드</div><div><b>9:16</b>릴스·쇼츠</div></div>
+</div></section>
+<footer>AI로 바꾼 사진은 연출 사진이에요. 판매 글에는 실제 원본 사진도 함께 올려 주세요.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const W="배경을 깨끗한 화이트 스튜디오로 변경해 줘. 부드러운 조명과 자연스러운 그림자를 적용하여 전문 스튜디오에서 촬영한 고급 상품 사진처럼 만들어 줘.";
+const GIFT="크라프트 선물 상자와 리본, 작은 메시지 카드가 있는 감성적인 선물 테마로 연출해 줘. 따뜻한 색감과 부드러운 조명으로 선물하고 싶은 분위기의 사진으로 만들어 줘. 상품 전체가 잘 보이도록 해 줘.";
+const WINTER="겨울과 연말 분위기의 배경으로 변경해 줘. 작은 솔방울과 전나무 가지, 은은한 전구 조명을 활용하되 장식보다 상품이 돋보이도록 연출해 줘.";
+const CATS=[
+{id:"fashion",n:"패션·잡화",e:"가방·옷·액세서리",tip:"지퍼, 끈, 단추처럼 작은 부분이 잘 바뀌어요. 꼭 특징에 넣어 주세요.",
+ chips:["형태","색상","크기","소재","무늬","길이","지퍼","주머니","가방끈","단추","봉제선","자수","레이스","장식","라벨"],base:["형태","색상","크기"],
+ guard:"원본에서 확인할 수 없는 무늬나 장식은 추가하지 마.",
+ styles:[["화이트 스튜디오","대표 사진",W],["따뜻한 자연광","인스타·블로그","배경을 아이보리색 린넨과 밝은 원목 테이블이 있는 공간으로 변경해 줘. 창문으로 들어오는 따뜻한 햇살과 은은한 그림자를 활용해 포근하고 감성적인 상품 사진으로 만들어 줘."],["프리미엄 화보","브랜드 홍보","베이지색 석재 받침대와 모던한 스튜디오 배경을 적용해 줘. 세련된 측면 조명과 절제된 공간 연출로 상품의 고급스러움이 돋보이는 패션 브랜드 광고 사진처럼 만들어 줘."],["카페 라이프스타일","일상 연출","감성적인 카페의 원목 테이블 위에 자연스럽게 놓인 모습으로 연출해 줘. 커피잔과 책을 주변에 배치하고 창가의 자연광을 활용해 일상 속에서 쓰고 싶은 상품 사진으로 만들어 줘."],["플랫레이","피드","위에서 수직으로 내려다보는 플랫레이 사진으로 연출해 줘. 밝은 배경 위에 어울리는 작은 소품을 균형 있게 배치하고 충분한 여백을 확보해 줘."],["감성 선물","기념일",GIFT],["연말 시즌","이벤트",WINTER]],
+ rules:[[["가방","에코백","토트백","크로스백","숄더백","백팩"],["무늬","지퍼","주머니","가방끈","봉제선"]],[["파우치","지갑","필통"],["무늬","지퍼","봉제선"]],[["원피스","치마","스커트","블라우스","셔츠","바지","자켓","재킷","코트","조끼","의류","티셔츠","니트","옷"],["소재","무늬","길이","단추","봉제선"]],[["뜨개","목도리","모자","수세미","장갑"],["소재","무늬"]],[["키링","브로치","귀걸이","목걸이","팔찌","반지","머리핀","헤어핀","곱창밴드","액세서리"],["장식"]],[["레이스"],["레이스"]],[["자수"],["자수"]],[["데님","청바지","린넨","가죽"],["소재"]],[["꽃무늬","도트","체크","스트라이프","패치워크","줄무늬"],["무늬"]]]},
+{id:"food",n:"음식·반찬",e:"식당·도시락·배달",tip:"양과 구성이 실제보다 많아 보이면 안 돼요. 그릇과 담음새도 유지하면 좋아요.",
+ chips:["모양","색감","양","구성","토핑","소스","단면","그릇","담음새"],base:["모양","색감","양","구성"],
+ guard:"음식의 양, 구성, 토핑은 실제보다 늘리거나 바꾸지 마.",
+ styles:[["깔끔한 메뉴판","배달앱·메뉴판","배경을 깨끗한 밝은 톤으로 정리하고 부드러운 조명을 적용해 메뉴판과 배달앱에 어울리는 선명하고 먹음직스러운 음식 사진으로 만들어 줘."],["원목 식탁 자연광","집밥 감성","배경을 밝은 원목 식탁으로 변경하고 창문으로 들어오는 자연광을 활용해 따뜻하고 정갈한 음식 사진으로 만들어 줘."],["탑뷰 한상차림","정식·세트","위에서 수직으로 내려다보는 구도로 바꾸고 어울리는 수저와 냅킨을 정갈하게 배치해 한상차림 느낌의 음식 사진으로 만들어 줘."],["따뜻한 김 연출","국물·찌개","음식에서 은은한 김이 피어오르도록 연출하고 따뜻한 색감의 조명으로 갓 만든 듯한 음식 사진으로 만들어 줘."],["포장·배달","포장 메뉴","깔끔한 포장 용기와 종이봉투가 옆에 함께 보이도록 밝은 배경에 연출해 배달·포장 메뉴 홍보 사진처럼 만들어 줘."],["식감 클로즈업","상세 사진","음식의 식감과 윤기가 잘 보이도록 클로즈업하고 배경은 자연스럽게 흐리게 처리해 줘."]],
+ rules:[[["국밥","찌개","탕","전골","국수","냉면","라면","칼국수","수제비"],["그릇"]],[["떡볶이","치킨","양념","닭갈비","불고기","제육"],["소스"]],[["피자","버거","햄버거","샐러드"],["토핑"]],[["도시락","정식","백반","한상","반찬"],["그릇","담음새"]],[["김밥","초밥","롤"],["단면"]],[["감자떡","떡","만두","순대","족발","보쌈","돈까스","파전","부침개","비빔밥","덮밥","곰탕","갈비","삼겹살","모듬회","회덮밥"],[]]]},
+{id:"cafe",n:"카페·디저트",e:"음료·빵·케이크",tip:"크림 양, 토핑 개수, 컵 디자인이 바뀌지 않았는지 꼭 비교하세요.",
+ chips:["모양","색감","크기","토핑","크림","단면","컵·잔","라떼아트","포장"],base:["모양","색감","크기","토핑"],
+ guard:"메뉴의 크기, 토핑, 크림 양은 실제보다 늘리거나 바꾸지 마.",
+ styles:[["카페 창가 햇살","인스타","배경을 감성적인 카페 창가 테이블로 변경하고 부드러운 햇살을 활용해 따뜻하고 여유로운 카페 메뉴 사진으로 만들어 줘."],["대리석 테이블","고급 디저트","배경을 밝은 대리석 테이블로 변경하고 깔끔한 측면 조명으로 고급스러운 디저트 카페 메뉴 사진처럼 만들어 줘."],["파스텔 컬러","신메뉴 홍보","메뉴와 어울리는 파스텔 단색 배경을 적용하고 산뜻한 조명으로 감각적인 신메뉴 홍보 사진으로 만들어 줘."],["탑뷰 브런치","테이블 연출","위에서 내려다보는 구도로 바꾸고 커피잔과 작은 소품을 균형 있게 배치해 여유로운 브런치 테이블 사진으로 만들어 줘."],["단면·디테일","상세 사진","디저트의 단면과 질감이 잘 보이도록 클로즈업하고 배경은 자연스럽게 흐리게 처리해 줘."],["연말 시즌","시즌 메뉴",WINTER]],
+ rules:[[["커피","라떼","아메리카노","에이드","스무디","음료","밀크티","녹차","홍차","빙수","주스"],["컵·잔"]],[["라떼"],["라떼아트"]],[["케이크","케익","타르트","샌드위치","크로플","롤케이크"],["단면","크림"]],[["쿠키","마카롱","스콘","베이글","빵","도넛","와플","휘낭시에","마들렌","브런치","디저트"],[]],[["답례","기프트"],["포장"]]]},
+{id:"beauty",n:"뷰티·향·비누",e:"화장품·비누·향초",tip:"라벨 글자와 로고가 깨지기 쉬워요. 라벨은 꼭 유지 특징에 넣으세요.",
+ chips:["용기 모양","색상","크기","라벨","뚜껑","제형","질감","포장"],base:["용기 모양","색상","크기","라벨"],
+ guard:"라벨의 글자, 로고, 용량 표기는 바꾸지 마.",
+ styles:[["화이트 스튜디오","대표 사진",W],["물결·물방울","산뜻한 광고","맑은 물결과 투명한 물방울이 있는 배경으로 변경하고 깨끗한 조명을 적용해 산뜻하고 촉촉한 화장품 광고 사진처럼 만들어 줘."],["석재·대리석","고급 화보","베이지색 석재와 대리석 받침대를 활용하고 부드러운 측면 조명으로 고급스러운 뷰티 브랜드 화보처럼 만들어 줘."],["꽃과 식물","자연 감성","은은한 꽃잎과 초록 잎을 주변에 배치하고 자연광을 활용해 자연스러운 느낌의 감성적인 제품 사진으로 만들어 줘."],["욕실 라이프스타일","일상 연출","배경을 밝은 욕실 선반과 수건이 있는 공간으로 변경하고 일상 속 사용 모습이 떠오르는 라이프스타일 사진으로 만들어 줘."],["선물 세트","기념일",GIFT]],
+ rules:[[["크림","로션","세럼","토너","오일","샴푸","핸드크림","앰플","화장품"],["뚜껑","제형"]],[["비누"],["질감"]],[["향초","캔들","디퓨저","향수","방향제"],["뚜껑"]],[["립밤","립스틱","립"],["뚜껑"]],[["기프트"],["포장"]],[["마스크팩","네일"],[]]]},
+{id:"flower",n:"꽃·식물",e:"꽃다발·화분",tip:"꽃 종류와 송이 수가 바뀌기 쉬워요. 결과를 원본과 꼭 비교하세요.",
+ chips:["꽃 종류","식물 종류","색상","송이 수","크기","잎","화분","포장지","리본"],base:["색상","크기"],
+ guard:"꽃과 식물의 종류, 개수, 색상은 바꾸지 마.",
+ styles:[["화이트 스튜디오","대표 사진",W],["창가 햇살","싱그러움","배경을 햇살이 들어오는 창가로 변경하고 부드러운 자연광으로 싱그럽고 생기 있는 사진으로 만들어 줘."],["원목 인테리어","공간 연출","밝은 원목 선반과 아이보리 벽이 있는 실내 공간에 자연스럽게 놓인 모습으로 연출해 인테리어 사진처럼 만들어 줘."],["탑뷰 플랫레이","피드","위에서 내려다보는 구도로 바꾸고 가위와 리본 같은 작은 소품을 여백 있게 배치해 감각적인 꽃집 피드 사진으로 만들어 줘."],["선물 전달","기념일","따뜻한 조명과 부드러운 배경 흐림으로 소중한 사람에게 건네는 기념일 선물 같은 분위기의 사진으로 만들어 줘."],["연말 시즌","이벤트",WINTER]],
+ rules:[[["화분","다육","선인장","몬스테라","식물","플랜트","관엽","난초"],["식물 종류","잎","화분"]],[["꽃다발","부케","꽃바구니","화환","꽃"],["꽃 종류","송이 수","포장지","리본"]],[["드라이플라워","장미","튤립","프리저브드","카네이션"],["꽃 종류","송이 수","포장지"]]]},
+{id:"craft",n:"공예·생활용품",e:"도자기·목공·소품",tip:"손잡이, 유약, 나뭇결처럼 수작업 흔적이 매력이에요. 디테일 사진도 만들어 보세요.",
+ chips:["형태","색상","크기","소재","무늬","손잡이","마감","장식"],base:["형태","색상","크기","소재"],
+ guard:"원본에 없는 무늬나 장식은 추가하지 마.",
+ styles:[["화이트 스튜디오","대표 사진",W],["원목 자연광","핸드메이드 감성","배경을 밝은 원목 테이블과 아이보리 린넨이 있는 공간으로 변경하고 창가의 자연광으로 포근한 핸드메이드 감성 사진으로 만들어 줘."],["플랫레이","피드","위에서 수직으로 내려다보는 플랫레이 사진으로 연출하고 어울리는 작은 소품을 균형 있게 배치해 충분한 여백을 확보해 줘."],["생활 속 장면","사용 모습","상품이 실제로 쓰이는 식탁, 거실, 책상 중 어울리는 생활 공간에 자연스럽게 놓인 모습으로 연출해 줘."],["디테일 클로즈업","상세 사진","상품의 질감과 제작 디테일이 잘 보이도록 클로즈업하고 섬세한 조명과 자연스러운 배경 흐림을 적용해 줘."],["감성 선물","답례품",GIFT]],
+ rules:[[["도자기","그릇","접시","화병","볼"],["마감"]],[["머그","컵","찻잔"],["손잡이","마감"]],[["도마","쟁반","수저","목공","원목","나무"],["마감"]],[["쿠션","방석","러그","커튼","앞치마"],["무늬"]],[["액자","조명","오브제","인형"],["장식"]]]},
+{id:"farm",n:"농수산물·특산물",e:"과일·채소·가공식품",tip:"크기와 개수, 신선도를 실제보다 좋아 보이게 바꾸면 안 돼요.",
+ chips:["모양","색깔","크기","개수","신선도","포장","라벨"],base:["모양","색깔","크기","개수"],
+ guard:"크기, 개수, 색깔과 품질은 실제보다 좋아 보이게 바꾸지 마.",
+ styles:[["깔끔한 화이트","대표 사진",W],["원목 자연광","산지 직송 감성","배경을 밝은 원목 테이블로 변경하고 따뜻한 자연광을 활용해 신선하고 정직한 느낌의 상품 사진으로 만들어 줘."],["산지 자연 배경","갓 수확한 느낌","배경을 햇살이 비치는 밭과 자연 풍경이 흐릿하게 보이는 야외로 변경해 산지에서 막 수확한 느낌의 사진으로 만들어 줘."],["명절 선물세트","선물 홍보","깔끔한 선물 상자와 보자기 포장이 함께 보이도록 연출해 명절 선물세트 홍보 사진처럼 만들어 줘."],["탑뷰 정리","온라인 판매","위에서 내려다보는 구도로 바꾸고 상품을 가지런히 정리해 구성이 한눈에 보이는 온라인 판매 사진으로 만들어 줘."],["한식 식탁","활용 연출","밝은 한식 식탁 위에 자연스럽게 놓인 모습으로 연출해 집에서 바로 먹고 싶어지는 사진으로 만들어 줘."]],
+ rules:[[["사과","딸기","토마토","복숭아","포도","귤","과일","옥수수","감자","고구마","채소","배추","블루베리","자두","참외","수박"],["신선도"]],[["쌀","잡곡","꿀","들기름","참기름","젓갈","곶감","황태","명태","미역","조미김","김부각","나물","버섯","오징어","한우","된장","고추장","청국장","장아찌"],["포장","라벨"]],[["선물세트","특산물","수산물","농산물"],["포장"]]]}
+];
+const CHECK=["상품의 실제 색상·모양·크기가 그대로인가?","양이나 개수, 구성이 실제보다 많아 보이지 않는가?","라벨·로고·글자가 바뀌거나 깨지지 않았는가?","팔지 않는 소품이 구성품처럼 보이지 않는가?","상품이 배경보다 돋보이는가?","올릴 채널에 맞는 비율인가?"];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const bat=w=>{const c=w.trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:/[0-9lmnr]$/i.test(w.trim())};
+const jo=(w,a,b)=>w+(bat(w)?a:b);
+const joinK=a=>a.length<2?a.join(""):a.slice(0,-2).map(x=>x+", ").join("")+jo(a[a.length-2],"과","와")+" "+a[a.length-1];
+
+const DICT=[];CATS.forEach((c,ci)=>c.rules.forEach(([ws])=>ws.forEach(w=>DICT.push([w,ci]))));DICT.sort((a,b)=>b[0].length-a[0].length);
+const detect=name=>{for(const[w,ci]of DICT)if(name.includes(w))return{ci,w};return null};
+const auto=(ci,name)=>{const c=CATS[ci],set=new Set(c.base);for(const[ws,f]of c.rules)if(ws.some(w=>name.includes(w)))f.forEach(x=>set.add(x));return c.chips.filter(x=>set.has(x))};
+
+const DEF={name:"",cat:0,feats:CATS[0].base.slice(),mf:false,mc:false,extra:"",remove:"",style:0,ratio:"4:5",notext:true};
+let st;try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem("sb-make")||"{}"));if(!CATS[st.cat])st.cat=0}catch(e){st={...DEF,feats:DEF.feats.slice()}}
+const save=()=>{try{localStorage.setItem("sb-make",JSON.stringify(st))}catch(e){}};
+
+function build(){
+  const name=st.name.trim();if(!name)return"";
+  const c=CATS[st.cat],sty=c.styles[st.style]||c.styles[0];
+  const keep=[...st.feats,...st.extra.split(/[,，]/).map(x=>x.trim()).filter(Boolean)];
+  const kl=keep.length?joinK(keep):"모양, 색상, 크기와 디자인";
+  let s=`첨부한 ${name}의 ${jo(kl,"을","를")} 그대로 유지해 줘. `;
+  if(st.remove.trim())s+=`사진 속 ${jo(st.remove.trim(),"은","는")} 제거해 줘. `;
+  s+=sty[2]+" "+c.guard+" "+st.ratio+(st.notext?" 비율로 제작하고 새로운 텍스트는 넣지 마.":" 비율로 제작해 줘.");
+  return s;
+}
+function drawCats(){$("cats").innerHTML=CATS.map((c,i)=>`<button type="button" class="cat" data-i="${i}" aria-pressed="${i===st.cat}"><b>${esc(c.n)}</b><span>${esc(c.e)}</span></button>`).join("");$("tip").textContent="도움말: "+CATS[st.cat].tip}
+function drawFeats(){$("feats").innerHTML=CATS[st.cat].chips.map(f=>`<button type="button" class="chip" data-f="${esc(f)}" aria-pressed="${st.feats.includes(f)}">${esc(f)}</button>`).join("")}
+function drawStyles(){$("style").innerHTML=CATS[st.cat].styles.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[1])}</option>`).join("");$("style").value=st.style}
+function drawHint(){
+  const d=st.name.trim()?detect(st.name):null;
+  $("hint").textContent=!st.name.trim()?"":st.mf?"직접 고른 특징을 쓰고 있어요":d&&d.ci===st.cat?`'${d.w}'에 맞춰 자동 선택했어요`:"기본 특징을 골라 두었어요";
+}
+function sync(){$("out").textContent=build();document.querySelectorAll("#ratio .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===st.ratio));save()}
+function setCat(ci){
+  if(ci===st.cat)return;st.cat=ci;st.style=0;
+  const ch=CATS[ci].chips;st.feats=st.mf?st.feats.filter(f=>ch.includes(f)):auto(ci,st.name);
+  if(st.mf&&!st.feats.length)st.feats=CATS[ci].base.slice();
+  drawCats();drawFeats();drawStyles();
+}
+function fillInputs(){$("name").value=st.name;$("extra").value=st.extra;$("remove").value=st.remove;$("notext").checked=st.notext}
+function all(){fillInputs();drawCats();drawFeats();drawStyles();drawHint();sync()}
+
+$("ratio").innerHTML=["1:1","4:5","9:16"].map(r=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join("");
+$("check").innerHTML=CHECK.map((c,i)=>`<li><input type="checkbox" id="k${i}"><label for="k${i}">${esc(c)}</label></li>`).join("");
+
+$("name").addEventListener("input",e=>{
+  st.name=e.target.value;
+  if(!st.name.trim()){st.mf=false;st.mc=false}
+  const d=detect(st.name);
+  if(d&&!st.mc&&d.ci!==st.cat)setCat(d.ci);
+  if(!st.mf){st.feats=auto(st.cat,st.name);drawFeats()}
+  drawHint();sync();
+});
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".cat");if(!b)return;st.mc=true;setCat(+b.dataset.i);drawHint();sync()});
+$("feats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const f=b.dataset.f,ch=CATS[st.cat].chips;st.mf=true;st.feats=st.feats.includes(f)?st.feats.filter(x=>x!==f):ch.filter(x=>x===f||st.feats.includes(x));drawFeats();drawHint();sync()});
+$("extra").addEventListener("input",e=>{st.extra=e.target.value;sync()});
+$("remove").addEventListener("input",e=>{st.remove=e.target.value;sync()});
+$("style").addEventListener("change",e=>{st.style=+e.target.value;sync()});
+$("ratio").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){st.ratio=b.dataset.r;sync()}});
+$("notext").addEventListener("change",e=>{st.notext=e.target.checked;sync()});
+$("reset").addEventListener("click",()=>{st={...DEF,feats:DEF.feats.slice()};all();$("name").focus()});
+
+const toast=$("toast");
+function show(m){toast.textContent=m;toast.classList.add("on");clearTimeout(show.t);show.t=setTimeout(()=>toast.classList.remove("on"),1700)}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=s;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e2){return false}}}
+$("copy").addEventListener("click",async e=>{
+  const s=build(),b=e.currentTarget;
+  if(!s){show("상품 이름을 먼저 입력하세요");$("name").focus();return}
+  if(await copyText(s)){b.textContent="복사됐어요 ✓";b.classList.add("done");show("ChatGPT·Gemini에 붙여넣으세요");setTimeout(()=>{b.textContent="복사";b.classList.remove("done")},1800)}
+  else{const r=document.createRange();r.selectNodeContents($("out"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);show("문장을 길게 눌러 복사하세요")}
+});
+all();
+}
+</script>
+</body>
+</html>
